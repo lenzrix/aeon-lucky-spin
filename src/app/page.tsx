@@ -1,5 +1,4 @@
 import SpinWheel from "@/components/SpinWheel";
-import Link from "next/link";
 import Image from "next/image";
 
 export default function Home() {
@@ -33,22 +32,14 @@ export default function Home() {
 
       {/* Header */}
       <header className="relative z-10">
-        <nav className="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
-          <div className="flex items-center gap-3">
-            <Image
-              src="/images/aeon-logo.png"
-              alt="AEON"
-              width={100}
-              height={40}
-              className="h-10 w-auto brightness-0 invert"
-            />
-          </div>
-          <Link
-            href="/admin"
-            className="px-4 py-2 bg-white/10 hover:bg-white/20 text-white/70 hover:text-white rounded-lg backdrop-blur-sm transition-all text-sm font-medium border border-white/10"
-          >
-            ⚙️ Admin
-          </Link>
+        <nav className="max-w-6xl mx-auto px-4 py-4 flex justify-center items-center">
+          <Image
+            src="/images/aeon-logo.png"
+            alt="AEON"
+            width={120}
+            height={48}
+            className="h-12 w-auto brightness-0 invert"
+          />
         </nav>
       </header>
 
