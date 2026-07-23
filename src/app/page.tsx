@@ -8,7 +8,7 @@ export default function Home() {
       <div
         className="absolute inset-0 z-0"
         style={{
-          backgroundImage: "url(/images/roadshow-bg.jpg)",
+          backgroundImage: "url(/images/roadshow-bg.jpeg)",
           backgroundSize: "cover",
           backgroundPosition: "center",
           opacity: 0.5,
