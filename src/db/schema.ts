@@ -22,6 +22,7 @@ export const prizes = pgTable("prizes", {
 
 export const spinResults = pgTable("spin_results", {
   id: serial("id").primaryKey(),
+  customerName: text("customer_name").notNull().default(""),
   prizeId: integer("prize_id")
     .references(() => prizes.id)
     .notNull(),

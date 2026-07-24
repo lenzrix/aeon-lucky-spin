@@ -24,10 +24,13 @@ export default function SpinWheel() {
   const [showModal, setShowModal] = useState(false);
   const [rotation, setRotation] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [customerName, setCustomerName] = useState("");
+  const [nameError, setNameError] = useState(false);
   const [confettiPieces, setConfettiPieces] = useState<
     { id: number; x: number; y: number; color: string; delay: number; size: number; rotation: number }[]
   >([]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
 
   const fetchPrizes = useCallback(async () => {
     try {
@@ -243,13 +246,26 @@ export default function SpinWheel() {
 
   const handleSpin = async () => {
     if (spinning || prizes.length === 0) return;
+
+    // Validate customer name
+    if (!customerName.trim()) {
+      setNameError(true);
+      nameInputRef.current?.focus();
+      return;
+    }
+
+    setNameError(false);
     setSpinning(true);
     setResult(null);
     setShowModal(false);
     setConfettiPieces([]);
 
     try {
-      const res = await fetch("/api/spin", { method: "POST" });
+      const res = await fetch("/api/spin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ customerName: customerName.trim() }),
+      });
       const data: SpinResult = await res.json();
 
       const sliceAngle = 360 / prizes.length;
@@ -363,37 +379,64 @@ export default function SpinWheel() {
         </div>
       </div>
 
-      {/* Spin Button */}
-      <button
-        onClick={handleSpin}
-        disabled={spinning}
-        className={`
-          group relative px-12 py-4 rounded-full text-xl font-extrabold text-white
-          tracking-wide transition-all duration-300 cursor-pointer overflow-hidden
-          ${
-            spinning
-              ? "bg-gray-500/50 cursor-not-allowed scale-95 border-2 border-gray-400/30"
-              : "bg-gradient-to-r from-[#D6006E] via-[#FF1493] to-[#D6006E] hover:scale-110 hover:shadow-[0_0_40px_rgba(214,0,110,0.5)] active:scale-95 border-2 border-[#FFD700]/50 shadow-[0_0_20px_rgba(214,0,110,0.3)]"
-          }
-        `}
-      >
-        {!spinning && (
-          <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
-        )}
-        <span className="relative">
-          {spinning ? (
-            <span className="flex items-center gap-3">
-              <span className="animate-spin text-2xl">✨</span>
-              <span>Spinning...</span>
-            </span>
-          ) : (
-            <span className="flex items-center gap-2">
-              <span className="text-2xl pulse-glow">🎯</span>
-              SPIN NOW!
-            </span>
+      {/* Name Input + Spin Button */}
+      <div className="flex flex-col items-center gap-4 w-full max-w-sm">
+        {/* Customer Name Input */}
+        <div className="w-full">
+          <div className={`relative rounded-2xl overflow-hidden transition-all ${nameError ? "ring-2 ring-red-400 shake-animation" : "ring-1 ring-white/20 focus-within:ring-2 focus-within:ring-[#FFD700]/60"}`}>
+            <div className="absolute left-4 top-1/2 -translate-y-1/2 text-xl pointer-events-none">👤</div>
+            <input
+              ref={nameInputRef}
+              type="text"
+              value={customerName}
+              onChange={(e) => {
+                setCustomerName(e.target.value);
+                if (e.target.value.trim()) setNameError(false);
+              }}
+              placeholder="Enter your name to spin"
+              disabled={spinning}
+              className="w-full pl-12 pr-4 py-4 bg-white/10 backdrop-blur-sm text-white placeholder-white/40 text-lg font-medium outline-none disabled:opacity-50"
+            />
+          </div>
+          {nameError && (
+            <p className="text-red-400 text-sm mt-2 text-center font-medium animate-bounce-in">
+              ⚠️ Please enter your name before spinning!
+            </p>
           )}
-        </span>
-      </button>
+        </div>
+
+        {/* Spin Button */}
+        <button
+          onClick={handleSpin}
+          disabled={spinning}
+          className={`
+            group relative w-full px-12 py-4 rounded-full text-xl font-extrabold text-white
+            tracking-wide transition-all duration-300 cursor-pointer overflow-hidden
+            ${
+              spinning
+                ? "bg-gray-500/50 cursor-not-allowed scale-95 border-2 border-gray-400/30"
+                : "bg-gradient-to-r from-[#D6006E] via-[#FF1493] to-[#D6006E] hover:scale-105 hover:shadow-[0_0_40px_rgba(214,0,110,0.5)] active:scale-95 border-2 border-[#FFD700]/50 shadow-[0_0_20px_rgba(214,0,110,0.3)]"
+            }
+          `}
+        >
+          {!spinning && (
+            <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700" />
+          )}
+          <span className="relative">
+            {spinning ? (
+              <span className="flex items-center justify-center gap-3">
+                <span className="animate-spin text-2xl">✨</span>
+                <span>Spinning...</span>
+              </span>
+            ) : (
+              <span className="flex items-center justify-center gap-2">
+                <span className="text-2xl pulse-glow">🎯</span>
+                SPIN NOW!
+              </span>
+            )}
+          </span>
+        </button>
+      </div>
 
       {/* Result Modal */}
       {showModal && result && (
@@ -405,9 +448,10 @@ export default function SpinWheel() {
             </div>
 
             <div className="mt-4 text-8xl mb-5 animate-bounce">{result.emoji}</div>
-            <h2 className="text-3xl font-extrabold text-gray-800 mb-3">
+            <h2 className="text-3xl font-extrabold text-gray-800 mb-2">
               Congratulations!
             </h2>
+            <p className="text-[#D6006E] font-bold text-xl mb-3">{customerName}</p>
             <p className="text-lg text-gray-500 mb-1">You have won</p>
             <div
               className="text-3xl font-extrabold mb-8 py-3 px-6 rounded-2xl inline-block"
@@ -421,7 +465,7 @@ export default function SpinWheel() {
             </div>
             <br />
             <button
-              onClick={() => setShowModal(false)}
+              onClick={() => { setShowModal(false); setCustomerName(""); }}
               className="px-10 py-3.5 bg-gradient-to-r from-[#D6006E] to-[#FF1493] text-white rounded-full font-bold text-lg hover:shadow-[0_0_30px_rgba(214,0,110,0.4)] hover:scale-105 transition-all cursor-pointer border-2 border-[#FFD700]/40"
             >
               Claim Prize 🎉

@@ -17,6 +17,7 @@ interface Prize {
 
 interface SpinRecord {
   id: number;
+  customerName: string;
   prizeId: number;
   prizeName: string;
   spunAt: string;
@@ -577,6 +578,9 @@ export default function AdminPage() {
                           #
                         </th>
                         <th className="text-left px-5 py-3.5 text-xs font-bold text-[#D6006E] uppercase tracking-wider">
+                          Customer Name
+                        </th>
+                        <th className="text-left px-5 py-3.5 text-xs font-bold text-[#D6006E] uppercase tracking-wider">
                           Prize Won
                         </th>
                         <th className="text-left px-5 py-3.5 text-xs font-bold text-[#D6006E] uppercase tracking-wider">
@@ -591,7 +595,10 @@ export default function AdminPage() {
                             {index + 1}
                           </td>
                           <td className="px-5 py-3.5">
-                            <span className="font-semibold text-gray-800">{record.prizeName}</span>
+                            <span className="font-semibold text-gray-800">👤 {record.customerName}</span>
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <span className="font-medium text-gray-600">{record.prizeName}</span>
                           </td>
                           <td className="px-5 py-3.5 text-sm text-gray-400">
                             {new Date(record.spunAt).toLocaleString()}

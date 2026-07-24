@@ -1,10 +1,20 @@
 import { db } from "@/db";
 import { prizes, spinResults } from "@/db/schema";
 import { eq } from "drizzle-orm";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
-export async function POST() {
+export async function POST(request: NextRequest) {
   try {
+    const body = await request.json();
+    const customerName = body.customerName?.trim();
+
+    if (!customerName) {
+      return NextResponse.json(
+        { error: "Customer name is required" },
+        { status: 400 }
+      );
+    }
+
     const activePrizes = await db
       .select()
       .from(prizes)
@@ -34,8 +44,9 @@ export async function POST() {
     // Find the index in the active prizes array
     const prizeIndex = activePrizes.findIndex((p) => p.id === selectedPrize.id);
 
-    // Record the spin result
+    // Record the spin result with customer name
     await db.insert(spinResults).values({
+      customerName,
       prizeId: selectedPrize.id,
       prizeName: selectedPrize.name,
     });
